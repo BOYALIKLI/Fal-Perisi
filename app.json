@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "fal-perisi",
+    "slug": "snack-304743cf-6c1e-4e70-b470-f9f7f4f2d911",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "description": "import React, { useState } from 'react';\nimport { View, Text, Button, Image, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';\nimport * as ImagePicker from 'expo-image-picker';\n\nexport default function App() {\n  const [cup1, setCup1] = useState(null);\n  const [cup2, setCup2] = useState(null);\n  const [plate, setPlate] = useState(null);\n  const [result, setResult] = useState('');\n  const [loading, setLoading] = useState(false);\n\n  const pickImage = async (setter) => {\n    let permission = await ImagePicker.requestMediaLibraryPermissionsAsync();\n    if (!permission.granted) {\n      Alert.alert(\"Hata\", \"Galeri izni gerekli!\");\n      return;\n    }\n\n    let pickerResult = await ImagePicker.launchImageLibraryAsync({\n      mediaTypes: ImagePicker.MediaTypeOptions.Images,\n      quality: 0.7,\n    });\n\n    if (!pickerResult.canceled) {\n      setter({ uri: pickerResult.assets[0].uri });\n    }\n  };\n\n  const getFortune = async () => {\n    if (!cup1 || !cup2 || !plate) {\n      Alert.alert(\"Hata\", \"Lütfen tüm resimleri seçin!\");\n      return;\n    }\n\n    setLoading(true);\n\n    try {\n      const description = `\n        1. Kahve Fincanı: koyu telve\n        2. Kahve Fincanı: açık telve\n        3. Tabak: boş\n      `;\n\n      const response = await fetch(\n        \"https://api-inference.huggingface.co/models/gpt2\",\n        {\n          method: \"POST\",\n          headers: {\n            \"Content-Type\": \"application/json\",\n            \"Authorization\": \"Bearer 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\"\n          },\n          body: JSON.stringify({\n            inputs: `Sen bir kahve falı uzmanısın. Kullanıcının yüklediği fincan ve tabak açıklamalarına göre mistik, eğlenceli ve detaylı bir fal yorumu oluştur: ${description}`,\n            parameters: { max_new_tokens: 150, temperature: 0.8 }\n          })\n        }\n      );\n\n      const data = await response.json();\n      let fortune = \"Fal alınamadı.\";\n      if (data && data[0]?.generated_text) fortune = data[0].generated_text;\n\n      setResult(`✨ FalPerisi der ki: ${fortune} ☕`);\n    } catch (error) {\n      console.error(error);\n      setResult(\"Fal alınamadı. Hata oluştu.\");\n    }\n\n    setLoading(false);\n  };\n\n  return (\n    <ScrollView contentContainerStyle={styles.container}>\n      {/* Başlık ve peri */}\n      <View style={styles.header}>\n        <Image\n          source={{ uri: 'https://i.imgur.com/FE3E3bw.png' }}\n          style={styles.fairy}\n        />\n        <Text style={styles.title}>FAL PERİSİ</Text>\n      </View>\n\n      {/* FAL PERİSİ ile 1. Kahve Fincanı arası büyük boşluk */}\n      <View style={{ height: 100 }} />\n\n      {/* 1. Kahve Fincanı Seç */}\n      <Button title=\"1. Kahve Fincanı Seç\" onPress={() => pickImage(setCup1)} color=\"#000\" />\n      {cup1 && <Image source={{ uri: cup1.uri }} style={styles.image} />}\n\n      {/* 2. Kahve Fincanı Seç */}\n      <Button title=\"2. Kahve Fincanı Seç\" onPress={() => pickImage(setCup2)} color=\"#000\" />\n      {cup2 && <Image source={{ uri: cup2.uri }} style={styles.image} />}\n\n      {/* Tabak Seç */}\n      <Button title=\"Tabak Seç\" onPress={() => pickImage(setPlate)} color=\"#000\" />\n      {plate && <Image source={{ uri: plate.uri }} style={styles.image} />}\n\n      {/* Falı Al */}\n      <View style={{ marginVertical: 20 }}>\n        <Button title=\"Falı Al\" onPress={getFortune} disabled={loading} color=\"#000\" />\n      </View>\n\n      {loading && <ActivityIndicator size=\"large\" color=\"#000\" />}\n      {result ? <Text style={styles.result}>{result}</Text> : null}\n    </ScrollView>\n  );\n}\n\nconst styles = StyleSheet.create({\n  container: {\n    flexGrow: 1,\n    padding: 20,\n    backgroundColor: '#fff',\n    alignItems: 'center',\n  },\n  header: {\n    alignItems: 'center',\n    marginTop: 80, // başlığı biraz aşağı kaydırır\n  },\n  fairy: {\n    width: 300,\n    height: 300,\n    marginBottom: 10, // başlık ile resim arası boşluk\n  },\n  title: {\n    fontSize: 48,\n    fontWeight: 'bold',\n    color: '#000',\n    textAlign: 'center',\n  },\n  image: {\n    width: 250,\n    height: 250,\n    marginTop: 90,\n    borderRadius: 12,\n  },\n  result: {\n    fontSize: 20,\n    textAlign: 'center',\n    marginTop: 30,\n    fontWeight: '500',\n    color: '#000',\n  },\n});\n"
+  }
+}
